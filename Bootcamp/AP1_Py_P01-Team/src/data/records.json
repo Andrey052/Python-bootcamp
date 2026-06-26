@@ -1,0 +1,123 @@
+[
+  {
+    "treasures": 42,
+    "level": 2,
+    "kills": 2,
+    "steps": 299,
+    "hits_dealt": 10,
+    "hits_taken": 5,
+    "eaten_food": 0,
+    "used_elixirs": 0,
+    "used_scrolls": 0
+  },
+  {
+    "treasures": 32,
+    "level": 1,
+    "kills": 2,
+    "steps": 159,
+    "hits_dealt": 8,
+    "hits_taken": 6,
+    "eaten_food": 0,
+    "used_elixirs": 0,
+    "used_scrolls": 0
+  },
+  {
+    "treasures": 19,
+    "level": 1,
+    "kills": 1,
+    "steps": 174,
+    "hits_dealt": 6,
+    "hits_taken": 9,
+    "eaten_food": 0,
+    "used_elixirs": 0,
+    "used_scrolls": 0
+  },
+  {
+    "treasures": 14,
+    "level": 1,
+    "kills": 1,
+    "steps": 106,
+    "hits_dealt": 7,
+    "hits_taken": 10,
+    "eaten_food": 0,
+    "used_elixirs": 0,
+    "used_scrolls": 0
+  },
+  {
+    "treasures": 0,
+    "level": 1,
+    "kills": 0,
+    "steps": 17,
+    "hits_dealt": 6,
+    "hits_taken": 3,
+    "eaten_food": 0,
+    "used_elixirs": 0,
+    "used_scrolls": 0
+  },
+  {
+    "treasures": 0,
+    "level": 1,
+    "kills": 0,
+    "steps": 36,
+    "hits_dealt": 2,
+    "hits_taken": 7,
+    "eaten_food": 0,
+    "used_elixirs": 0,
+    "used_scrolls": 0
+  },
+  {
+    "treasures": 0,
+    "level": 1,
+    "kills": 0,
+    "steps": 19,
+    "hits_dealt": 3,
+    "hits_taken": 5,
+    "eaten_food": 0,
+    "used_elixirs": 0,
+    "used_scrolls": 0
+  },
+  {
+    "treasures": 0,
+    "level": 1,
+    "kills": 0,
+    "steps": 51,
+    "hits_dealt": 10,
+    "hits_taken": 5,
+    "eaten_food": 0,
+    "used_elixirs": 0,
+    "used_scrolls": 0
+  },
+  {
+    "treasures": 0,
+    "level": 2,
+    "kills": 0,
+    "steps": 120,
+    "hits_dealt": 4,
+    "hits_taken": 5,
+    "eaten_food": 0,
+    "used_elixirs": 0,
+    "used_scrolls": 0
+  },
+  {
+    "treasures": 0,
+    "level": 1,
+    "kills": 0,
+    "steps": 22,
+    "hits_dealt": 3,
+    "hits_taken": 6,
+    "eaten_food": 0,
+    "used_elixirs": 0,
+    "used_scrolls": 0
+  },
+  {
+    "treasures": 0,
+    "level": 1,
+    "kills": 0,
+    "steps": 8,
+    "hits_dealt": 0,
+    "hits_taken": 0,
+    "eaten_food": 0,
+    "used_elixirs": 0,
+    "used_scrolls": 0
+  }
+]

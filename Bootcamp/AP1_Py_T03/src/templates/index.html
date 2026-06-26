@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Крестики-нолики</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --line: #334155;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --cell: #1f2937;
+      --cell-hover: #374151;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #020617, #111827);
+      font-family: Arial, sans-serif;
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(17, 24, 39, 0.96);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      text-align: center;
+    }
+
+    .sub {
+      margin: 0 0 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .panel {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease, background 0.12s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .primary {
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      flex: 1;
+    }
+
+    .secondary {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--line);
+      flex: 1;
+    }
+
+    .status {
+      min-height: 52px;
+      background: #0b1220;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .status .label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .status.error {
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .cell {
+      aspect-ratio: 1 / 1;
+      background: var(--cell);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      font-size: 54px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cell:hover:not(:disabled) {
+      background: var(--cell-hover);
+    }
+
+    .footer {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    code {
+      background: #0b1220;
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Крестики-нолики</h1>
+    <p class="sub">
+      Нажми <b>Новая игра</b>, затем кликай по клеткам.<br>
+      Ты играешь <b>X</b>, компьютер играет <b>O</b>.
+    </p>
+
+    <div class="panel">
+      <button class="primary" id="newGameBtn">Новая игра</button>
+      <button class="secondary" id="restartBtn">Начать заново</button>
+    </div>
+
+    <div class="status" id="statusBox">
+      <div class="label">Статус</div>
+      <div id="statusText">Сначала создай новую игру.</div>
+    </div>
+
+    <div class="board" id="board"></div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://127.0.0.1:5000';
+    const EMPTY = 0;
+    const CROSS = 1;
+    const NOUGHT = 2;
+
+    let gameId = null;
+    let board = createEmptyBoard();
+    let gameFinished = false;
+    let busy = false;
+
+    const boardEl = document.getElementById('board');
+    const statusBox = document.getElementById('statusBox');
+    const statusText = document.getElementById('statusText');
+    const newGameBtn = document.getElementById('newGameBtn');
+    const restartBtn = document.getElementById('restartBtn');
+
+    function createEmptyBoard() {
+      return [
+        [0, 0, 0],
+        [0, 0, 0],
+        [0, 0, 0]
+      ];
+    }
+
+    function symbolFor(value) {
+      if (value === CROSS) return 'X';
+      if (value === NOUGHT) return 'O';
+      return '';
+    }
+
+    function setStatus(message, isError = false) {
+      statusText.textContent = message;
+      statusBox.classList.toggle('error', isError);
+    }
+
+    function cloneBoard(src) {
+      return src.map(row => [...row]);
+    }
+
+    function renderBoard() {
+      boardEl.innerHTML = '';
+
+      for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 3; j++) {
+          const btn = document.createElement('button');
+          btn.className = 'cell';
+          btn.textContent = symbolFor(board[i][j]);
+          btn.disabled = busy || gameFinished || !gameId || board[i][j] !== EMPTY;
+          btn.addEventListener('click', () => makeMove(i, j));
+          boardEl.appendChild(btn);
+        }
+      }
+    }
+
+    async function createGame() {
+      busy = true;
+      renderBoard();
+      setStatus('Создаю новую игру...');
+
+      try {
+        const response = await fetch(`${API_BASE}/game`, {
+          method: 'POST'
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Не удалось создать игру');
+        }
+
+        gameId = data.id;
+        board = data.board;
+        gameFinished = false;
+        setStatus(`Игра создана. Твой ход. ID: ${gameId}`);
+      } catch (error) {
+        setStatus(error.message || 'Ошибка создания игры', true);
+      } finally {
+        busy = false;
+        renderBoard();
+      }
+    }
+
+    async function makeMove(i, j) {
+      if (!gameId || busy || gameFinished || board[i][j] !== EMPTY) {
+        return;
+      }
+
+      busy = true;
+      const nextBoard = cloneBoard(board);
+      nextBoard[i][j] = CROSS;
+      renderBoard();
+      setStatus('Отправляю ход...');
+
+      try {
+        const response = await fetch(`${API_BASE}/game/${gameId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ board: nextBoard })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Ошибка хода');
+        }
+
+        board = data.board;
+
+        if (data.message && data.message !== 'Game continues') {
+          gameFinished = true;
+          setStatus(data.message);
+        } else {
+          setStatus('Твой ход. Компьютер ответил.');
+        }
+      } catch (error) {
+        setStatus(error.message || 'Ошибка хода', true);
+      } finally {
+        busy = false;
+        renderBoard();
+      }
+    }
+
+    function resetLocalState() {
+      gameId = null;
+      board = createEmptyBoard();
+      gameFinished = false;
+      busy = false;
+      setStatus('Сначала создай новую игру.');
+      renderBoard();
+    }
+
+    newGameBtn.addEventListener('click', createGame);
+    restartBtn.addEventListener('click', resetLocalState);
+
+    renderBoard();
+  </script>
+</body>
+</html>

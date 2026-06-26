@@ -1,0 +1,27 @@
+# Регистрация
+Invoke-RestMethod -Method POST -Uri "http://127.0.0.1:5000/auth/sign-up" -ContentType "application/json" -Body '{"login":"andrey","password":"12345"}'
+
+# Авторизация
+Invoke-RestMethod -Method POST -Uri "http://127.0.0.1:5000/auth/sign-in" -Headers @{ Authorization = "Basic YW5kcmV5OjEyMzQ1" }
+
+# Создание игры с компьютером
+Invoke-RestMethod -Method POST -Uri "http://127.0.0.1:5000/game" -Headers @{ Authorization = "Basic YW5kcmV5OjEyMzQ1" } -ContentType "application/json" -Body '{"vsComputer":true}'
+
+# Сделать ход
+Invoke-RestMethod -Method POST -Uri "http://127.0.0.1:5000/game/ID_ИГРЫ/move" -Headers @{ Authorization = "Basic YW5kcmV5OjEyMzQ1" } -ContentType "application/json" -Body '{"row":0,"col":0}'
+Вместо ID_ИГРЫ вставь id.
+
+# Проверка полученного поля
+$response = Invoke-RestMethod -Uri "http://127.0.0.1:5000/game/ID_ИГРЫ" -Headers @{ Authorization = "Basic YW5kcmV5OjEyMzQ1" }
+
+$board = $response.board
+
+foreach ($row in $board) {
+    $line = ""
+    foreach ($cell in $row) {
+        if ($cell -eq 1) { $line += " X " }
+        elseif ($cell -eq 2) { $line += " O " }
+        else { $line += " . " }
+    }
+    Write-Host $line
+}

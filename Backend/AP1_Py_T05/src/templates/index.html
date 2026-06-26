@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Крестики-нолики API UI</title>
+
+    <style>
+        :root {
+            --bg: #07101f;
+            --panel: rgba(15, 27, 46, 0.88);
+            --panel-light: rgba(24, 40, 65, 0.88);
+            --border: rgba(130, 170, 220, 0.25);
+            --text: #f8fbff;
+            --muted: #9db2ce;
+            --green: #22c55e;
+            --green-hover: #16a34a;
+            --blue: #3b82f6;
+            --blue-hover: #2563eb;
+            --red: #ef4444;
+            --red-hover: #dc2626;
+            --yellow: #facc15;
+            --cell: #172333;
+            --cell-hover: #20324b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(59, 130, 246, 0.25), transparent 35%),
+                radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.18), transparent 35%),
+                var(--bg);
+            color: var(--text);
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        button {
+            border: 0;
+            cursor: pointer;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(5, 12, 24, 0.9);
+            color: var(--text);
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: rgba(96, 165, 250, 0.9);
+        }
+
+        .page {
+            width: min(1400px, 100%);
+            margin: 0 auto;
+            padding: 28px;
+        }
+
+        .title {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .title h1 {
+            margin: 0;
+            font-size: 38px;
+            line-height: 1.15;
+        }
+
+        .title p {
+            margin: 10px 0 0;
+            color: var(--muted);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 320px minmax(440px, 1fr) 360px;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(14px);
+        }
+
+        .panel + .panel {
+            margin-top: 20px;
+        }
+
+        .panel h2 {
+            margin: 0 0 16px;
+            font-size: 22px;
+        }
+
+        .panel h3 {
+            margin: 0 0 10px;
+            color: var(--muted);
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .field {
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            min-height: 44px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            color: #fff;
+            font-weight: 700;
+            transition: 0.18s ease;
+        }
+
+        .btn-green {
+            background: var(--green);
+        }
+
+        .btn-green:hover {
+            background: var(--green-hover);
+        }
+
+        .btn-blue {
+            background: var(--blue);
+        }
+
+        .btn-blue:hover {
+            background: var(--blue-hover);
+        }
+
+        .btn-dark {
+            background: #233248;
+        }
+
+        .btn-dark:hover {
+            background: #304562;
+        }
+
+        .btn-red {
+            background: var(--red);
+        }
+
+        .btn-red:hover {
+            background: var(--red-hover);
+        }
+
+        .btn-wide {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .status {
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 14px;
+            background: rgba(5, 12, 24, 0.78);
+            border: 1px solid var(--border);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .status.ok {
+            border-color: rgba(34, 197, 94, 0.45);
+            background: rgba(22, 101, 52, 0.20);
+        }
+
+        .status.bad {
+            border-color: rgba(239, 68, 68, 0.45);
+            background: rgba(127, 29, 29, 0.22);
+        }
+
+        .game-panel {
+            min-height: 700px;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .game-header h2 {
+            font-size: 34px;
+            margin-bottom: 8px;
+        }
+
+        .game-header p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .game-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 130px);
+            grid-template-rows: repeat(3, 130px);
+            justify-content: center;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .cell {
+            width: 130px;
+            height: 130px;
+            border-radius: 20px;
+            background: var(--cell);
+            border: 1px solid rgba(130, 170, 220, 0.17);
+            color: var(--text);
+            font-size: 62px;
+            font-weight: 900;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+            transition: 0.16s ease;
+        }
+
+        .cell:hover {
+            background: var(--cell-hover);
+            transform: translateY(-2px);
+        }
+
+        .cell:disabled {
+            cursor: not-allowed;
+            opacity: 0.75;
+            transform: none;
+        }
+
+        .mark-x {
+            color: #60a5fa;
+            text-shadow: 0 0 18px rgba(96, 165, 250, 0.45);
+        }
+
+        .mark-o {
+            color: #34d399;
+            text-shadow: 0 0 18px rgba(52, 211, 153, 0.45);
+        }
+
+        .list {
+            display: grid;
+            gap: 10px;
+            max-height: 310px;
+            overflow: auto;
+            padding-right: 4px;
+        }
+
+        .item {
+            padding: 12px;
+            border: 1px solid var(--border);
+            background: rgba(5, 12, 24, 0.65);
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+        .item strong {
+            color: var(--text);
+        }
+
+        .item span {
+            color: var(--muted);
+        }
+
+        .item-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .join-btn {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: var(--green);
+            color: white;
+            font-weight: 700;
+        }
+
+        .join-btn:hover {
+            background: var(--green-hover);
+        }
+
+        .mono {
+            font-family: Consolas, Monaco, monospace;
+            font-size: 12px;
+            word-break: break-all;
+        }
+
+        .server-output {
+            max-height: 240px;
+            overflow: auto;
+            background: #050c18;
+            color: #dbeafe;
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            white-space: pre-wrap;
+            font-size: 13px;
+        }
+
+        .small {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: rgba(59, 130, 246, 0.16);
+            color: #bfdbfe;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        @media (max-width: 1180px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .board {
+                grid-template-columns: repeat(3, minmax(90px, 130px));
+                grid-template-rows: repeat(3, minmax(90px, 130px));
+            }
+
+            .cell {
+                width: 100%;
+                height: 110px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .page {
+                padding: 14px;
+            }
+
+            .board {
+                grid-template-columns: repeat(3, 1fr);
+                grid-template-rows: repeat(3, 90px);
+                gap: 8px;
+            }
+
+            .cell {
+                height: 90px;
+                font-size: 44px;
+            }
+
+            .game-actions,
+            .btn-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page">
+    <div class="title">
+        <h1>Крестики-нолики</h1>
+        <p>JWT авторизация, создание игры, игровое поле, история и таблица лидеров</p>
+    </div>
+
+    <div class="layout">
+        <aside>
+            <section class="panel">
+                <h2>1. Авторизация</h2>
+
+                <div class="field">
+                    <label for="login">Логин</label>
+                    <input id="login" value="" placeholder="Введите логин">
+                </div>
+
+                <div class="field">
+                    <label for="password">Пароль</label>
+                    <input id="password" value="" type="password" placeholder="Введите пароль">
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-green" onclick="signUp()">Регистрация</button>
+                    <button class="btn btn-blue" onclick="signIn()">Войти</button>
+                </div>
+
+                <button class="btn btn-red btn-wide" onclick="logout()">Очистить токены</button>
+
+                <div id="authStatus" class="status bad">Токен не получен.</div>
+            </section>
+
+            <section class="panel">
+                <h2>4. Профиль</h2>
+
+                <button class="btn btn-dark btn-wide" onclick="getMe()">Проверить /user/me</button>
+
+                <div id="profileBox" class="status">
+                    Пользователь пока не загружен.
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2>Ответ сервера</h2>
+                <pre id="output" class="server-output">Здесь будут ответы API</pre>
+            </section>
+        </aside>
+
+        <main class="panel game-panel">
+            <div class="game-header">
+                <h2>2. Игра</h2>
+                <p>
+                    Нажми «Новая игра», затем кликай по клеткам.<br>
+                    Ты играешь <strong>X</strong>, компьютер играет <strong>O</strong>.
+                </p>
+            </div>
+
+            <div class="field">
+                <label for="vsComputer">Режим игры</label>
+                <select id="vsComputer" onchange="toggleDifficulty()">
+                    <option value="true">Против компьютера</option>
+                    <option value="false">Против игрока</option>
+                </select>
+            </div>
+
+            <div class="field" id="difficultyField">
+                <label for="computerDifficulty">Сложность компьютера</label>
+                <select id="computerDifficulty">
+                    <option value="easy">Лёгкая — случайные ходы</option>
+                    <option value="medium">Средняя — выигрывает и блокирует</option>
+                    <option value="hard" selected>Сложная — minimax</option>
+                </select>
+            </div>
+
+            <div class="game-actions">
+                <button class="btn btn-green" onclick="createGame()">Новая игра</button>
+                <button class="btn btn-dark" onclick="loadMyGames()">Мои игры</button>
+            </div>
+
+            <button class="btn btn-blue btn-wide" onclick="refreshCurrentGame()">Обновить текущую игру</button>
+
+            <div id="gameStatus" class="status">
+                Сначала создай новую игру.
+            </div>
+
+            <div id="board" class="board"></div>
+        </main>
+
+        <aside>
+            <section class="panel">
+                <h2>3. Доступные игры</h2>
+
+                <button class="btn btn-dark btn-wide" onclick="loadAvailableGames()">Загрузить доступные игры</button>
+
+                <div id="availableGamesList" class="list" style="margin-top: 14px;">
+                    <div class="item">Доступные игры пока не загружены.</div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2>4. История игр</h2>
+
+                <button class="btn btn-dark btn-wide" onclick="loadHistory()">Загрузить историю</button>
+
+                <div id="historyList" class="list" style="margin-top: 14px;">
+                    <div class="item">История пока не загружена.</div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2>5. Leaderboard</h2>
+
+                <div class="field">
+                    <label for="leaderLimit">Количество игроков</label>
+                    <input id="leaderLimit" value="10" type="number" min="1">
+                </div>
+
+                <button class="btn btn-dark btn-wide" onclick="loadLeaderboard()">Загрузить leaderboard</button>
+
+                <div id="leaderboardList" class="list" style="margin-top: 14px;">
+                    <div class="item">Таблица лидеров пока не загружена.</div>
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>
+
+<script>
+    const API_URL = window.location.origin;
+
+    let accessToken = localStorage.getItem("accessToken") || "";
+    let refreshToken = localStorage.getItem("refreshToken") || "";
+    let currentGame = null;
+    let currentUserId = localStorage.getItem("currentUserId") || "";
+
+    const boardElement = document.getElementById("board");
+
+    updateAuthStatus();
+    toggleDifficulty();
+    renderBoard();
+
+    function showOutput(data) {
+        document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+    }
+
+    function showError(error) {
+        showOutput({
+            error: error.message || String(error)
+        });
+    }
+
+    function authHeaders() {
+        return {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + accessToken
+        };
+    }
+
+    async function apiRequest(path, options = {}) {
+        const response = await fetch(API_URL + path, options);
+        const text = await response.text();
+
+        let data;
+        try {
+            data = text ? JSON.parse(text) : null;
+        } catch {
+            data = text;
+        }
+
+        if (!response.ok) {
+            throw new Error(JSON.stringify({
+                url: path,
+                status: response.status,
+                response: data
+            }, null, 2));
+        }
+
+        return data;
+    }
+
+    async function signUp() {
+        try {
+            const login = document.getElementById("login").value.trim();
+            const password = document.getElementById("password").value;
+
+            const data = await apiRequest("/auth/sign-up", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ login, password })
+            });
+
+            showOutput(data);
+            setProfileMessage("Регистрация выполнена. Теперь нажми «Войти».");
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function signIn() {
+        try {
+            const login = document.getElementById("login").value.trim();
+            const password = document.getElementById("password").value;
+
+            const data = await apiRequest("/auth/sign-in", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ login, password })
+            });
+
+            accessToken = data.accessToken;
+            refreshToken = data.refreshToken;
+            
+            // Учебный UI: токены хранятся в localStorage только для удобства тестирования.
+            localStorage.setItem("accessToken", accessToken);
+            localStorage.setItem("refreshToken", refreshToken);
+
+            updateAuthStatus();
+            showOutput(data);
+            await getMe();
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function getMe() {
+        try {
+            const data = await apiRequest("/user/me", {
+                method: "GET",
+                headers: authHeaders()
+            });
+
+            currentUserId = data.id;
+            localStorage.setItem("currentUserId", currentUserId);
+
+            document.getElementById("profileBox").innerHTML =
+                "<strong>Логин:</strong> " + escapeHtml(data.login) +
+                "<br><span>ID:</span><br><span class='mono'>" + escapeHtml(data.id) + "</span>";
+
+            updateGameStatus();
+            renderBoard();
+            showOutput(data);
+        } catch (error) {
+            showError(error);
+            setProfileMessage("Не удалось получить пользователя. Выполни вход заново.");
+        }
+    }
+
+    function logout() {
+        accessToken = "";
+        refreshToken = "";
+        currentGame = null;
+        currentUserId = "";
+
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        localStorage.removeItem("currentUserId");
+
+        updateAuthStatus();
+        setProfileMessage("Пользователь пока не загружен.");
+        updateGameStatus();
+        renderBoard();
+
+        showOutput({ message: "Токены очищены" });
+    }
+
+    function updateAuthStatus() {
+        const authStatus = document.getElementById("authStatus");
+
+        if (accessToken) {
+            authStatus.className = "status ok";
+            authStatus.innerHTML =
+                "Access token сохранён.<br><span class='pill'>Пользователь авторизован</span>";
+        } else {
+            authStatus.className = "status bad";
+            authStatus.textContent = "Токен не получен. Выполни вход.";
+        }
+    }
+
+    function setProfileMessage(message) {
+        document.getElementById("profileBox").textContent = message;
+    }
+
+    function toggleDifficulty() {
+        const vsComputer = document.getElementById("vsComputer").value === "true";
+        document.getElementById("difficultyField").style.display = vsComputer ? "block" : "none";
+    }
+
+    async function createGame() {
+        try {
+            const vsComputer = document.getElementById("vsComputer").value === "true";
+            const computerDifficulty = document.getElementById("computerDifficulty").value;
+
+            const data = await apiRequest("/game", {
+                method: "POST",
+                headers: authHeaders(),
+                body: JSON.stringify({ vsComputer, computerDifficulty })
+            });
+
+            currentGame = data;
+
+            updateGameStatus();
+            renderBoard();
+            showOutput(data);
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function refreshCurrentGame() {
+        if (!currentGame || !currentGame.id) {
+            alert("Сначала создай игру или выбери игру через «Мои игры».");
+            return;
+        }
+
+        try {
+            const data = await apiRequest("/game/" + currentGame.id, {
+                method: "GET",
+                headers: authHeaders()
+            });
+
+            currentGame = data;
+            updateGameStatus();
+            renderBoard();
+            showOutput(data);
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function loadMyGames() {
+        try {
+            const data = await apiRequest("/game/my", {
+                method: "GET",
+                headers: authHeaders()
+            });
+
+            showOutput(data);
+
+            if (Array.isArray(data) && data.length > 0) {
+                const currentId = currentGame ? currentGame.id : null;
+                const sameGame = currentId
+                    ? data.find((game) => game.id === currentId)
+                    : null;
+
+                currentGame = sameGame || data[data.length - 1];
+
+                updateGameStatus();
+                renderBoard();
+            } else {
+                currentGame = null;
+                updateGameStatus();
+                document.getElementById("gameStatus").textContent = "У пользователя пока нет игр.";
+            }
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function makeMove(row, col) {
+        if (!currentGame) {
+            alert("Сначала создай игру.");
+            return;
+        }
+
+        if (currentGame.state !== "TURN") {
+            alert("Игра уже завершена или ещё не началась.");
+            return;
+        }
+
+        if (currentGame.currentTurnId && currentUserId && currentGame.currentTurnId !== currentUserId) {
+            alert("Сейчас ход другого игрока. Нажми «Обновить текущую игру» после его хода.");
+            return;
+        }
+
+        if (currentGame.board[row][col] !== 0) {
+            alert("Клетка уже занята.");
+            return;
+        }
+
+        try {
+            const data = await apiRequest("/game/" + currentGame.id + "/move", {
+                method: "POST",
+                headers: authHeaders(),
+                body: JSON.stringify({ row, col })
+            });
+
+            currentGame = data;
+
+            updateGameStatus();
+            renderBoard();
+            showOutput(data);
+
+            if (currentGame.state !== "TURN") {
+                await loadHistory();
+                await loadLeaderboard();
+            }
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function loadAvailableGames() {
+        try {
+            const data = await apiRequest("/game/available", {
+                method: "GET",
+                headers: authHeaders()
+            });
+
+            renderAvailableGames(data);
+            showOutput(data);
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function joinGame(gameId) {
+        try {
+            const data = await apiRequest("/game/" + gameId + "/join", {
+                method: "POST",
+                headers: authHeaders()
+            });
+
+            currentGame = data;
+            updateGameStatus();
+            renderBoard();
+            showOutput(data);
+            await loadAvailableGames();
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function loadHistory() {
+        try {
+            const data = await apiRequest("/game/history", {
+                method: "GET",
+                headers: authHeaders()
+            });
+
+            renderHistory(data);
+            showOutput(data);
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    async function loadLeaderboard() {
+        try {
+            const n = document.getElementById("leaderLimit").value || 10;
+
+            const data = await apiRequest("/game/leaderboard?n=" + encodeURIComponent(n), {
+                method: "GET",
+                headers: authHeaders()
+            });
+
+            renderLeaderboard(data);
+            showOutput(data);
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+    function updateGameStatus() {
+        const gameStatus = document.getElementById("gameStatus");
+
+        if (!currentGame) {
+            gameStatus.className = "status";
+            gameStatus.textContent = "Сначала создай новую игру.";
+            return;
+        }
+
+        let text = "ID игры: " + currentGame.id + "\n";
+        text += "Статус: " + currentGame.state + "\n";
+        text += "Сложность: " + (currentGame.computerDifficulty || "hard") + "\n";
+
+        if (currentGame.currentTurnId) {
+            text += "Сейчас ходит: " + currentGame.currentTurnId + "\n";
+
+            if (currentUserId && currentGame.currentTurnId === currentUserId) {
+                text += "Это твой ход. Можно ставить знак.\n";
+            } else if (currentUserId) {
+                text += "Сейчас ход другого игрока.\n";
+            }
+        }
+
+        if (currentGame.winnerId) {
+            text += "Победитель: " + currentGame.winnerId + "\n";
+        }
+
+        if (currentGame.state === "DRAW") {
+            text += "Результат: ничья";
+        }
+
+        if (currentGame.state === "WIN" && !currentGame.winnerId) {
+            text += "Результат: победил компьютер";
+        }
+
+        gameStatus.className = currentGame.state === "TURN" ? "status ok" : "status";
+        gameStatus.textContent = text;
+    }
+
+    function renderBoard() {
+        boardElement.innerHTML = "";
+
+        const board = currentGame && currentGame.board
+            ? currentGame.board
+            : [
+                [0, 0, 0],
+                [0, 0, 0],
+                [0, 0, 0]
+            ];
+
+        for (let row = 0; row < 3; row++) {
+            for (let col = 0; col < 3; col++) {
+                const button = document.createElement("button");
+                const value = board[row][col];
+
+                button.className = "cell";
+                if (value === 1) button.classList.add("mark-x");
+                if (value === 2) button.classList.add("mark-o");
+
+                button.textContent = markToText(value);
+                button.disabled =
+                    !currentGame ||
+                    currentGame.state !== "TURN" ||
+                    (!!currentGame.currentTurnId && !!currentUserId && currentGame.currentTurnId !== currentUserId);
+                button.onclick = () => makeMove(row, col);
+
+                boardElement.appendChild(button);
+            }
+        }
+    }
+
+    function renderAvailableGames(games) {
+        const availableGamesList = document.getElementById("availableGamesList");
+        if (!availableGamesList) {
+            return;
+        }
+
+        availableGamesList.innerHTML = "";
+
+        if (!Array.isArray(games) || games.length === 0) {
+            availableGamesList.innerHTML = "<div class='item'>Сейчас нет игр, ожидающих второго игрока.</div>";
+            return;
+        }
+
+        games.forEach((game, index) => {
+            const item = document.createElement("div");
+            item.className = "item";
+
+            item.innerHTML =
+                "<strong>Игра #" + (index + 1) + "</strong><br>" +
+                "<span>Статус:</span> " + escapeHtml(game.state) + "<br>" +
+                "<span>Режим:</span> против игрока<br>" +
+                "<span>ID:</span><br><span class='mono'>" + escapeHtml(game.id) + "</span>" +
+                "<div class='item-actions'>" +
+                "<button class='join-btn' onclick='joinGame(\"" + escapeHtml(game.id) + "\")'>Присоединиться</button>" +
+                "</div>";
+
+            availableGamesList.appendChild(item);
+        });
+    }
+
+    function renderHistory(games) {
+        const historyList = document.getElementById("historyList");
+        historyList.innerHTML = "";
+
+        if (!Array.isArray(games) || games.length === 0) {
+            historyList.innerHTML = "<div class='item'>Завершённых игр пока нет.</div>";
+            return;
+        }
+
+        games.forEach((game, index) => {
+            const item = document.createElement("div");
+            item.className = "item";
+
+            item.innerHTML =
+                "<strong>Игра #" + (index + 1) + "</strong><br>" +
+                "<span>Статус:</span> " + escapeHtml(game.state) + "<br>" +
+                "<span>Дата:</span> " + escapeHtml(game.createdAt || "нет даты") + "<br>" +
+                "<span>ID:</span><br><span class='mono'>" + escapeHtml(game.id) + "</span>";
+
+            historyList.appendChild(item);
+        });
+    }
+
+    function renderLeaderboard(leaders) {
+        const leaderboardList = document.getElementById("leaderboardList");
+        leaderboardList.innerHTML = "";
+
+        if (!Array.isArray(leaders) || leaders.length === 0) {
+            leaderboardList.innerHTML = "<div class='item'>Leaderboard пуст.</div>";
+            return;
+        }
+
+        leaders.forEach((leader, index) => {
+            const item = document.createElement("div");
+            item.className = "item";
+
+            const ratio = Number(leader.winRatio || 0).toFixed(2);
+
+            item.innerHTML =
+                "<strong>#" + (index + 1) + " " + escapeHtml(leader.login || "unknown") + "</strong><br>" +
+                "<span>Win ratio:</span> " + ratio + "<br>" +
+                "<span>ID:</span><br><span class='mono'>" + escapeHtml(leader.userId || "") + "</span>";
+
+            leaderboardList.appendChild(item);
+        });
+    }
+
+    function markToText(value) {
+        if (value === 1) return "X";
+        if (value === 2) return "O";
+        return "";
+    }
+
+    function escapeHtml(value) {
+        return String(value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+</script>
+</body>
+</html>
